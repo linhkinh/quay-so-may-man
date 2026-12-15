@@ -1038,7 +1038,7 @@
     winAudio.volume = 0.92;
 
     // Fallback HTMLAudio nếu Web Audio chưa sẵn sàng
-    const bgmFallback = new Audio('nhac_xo_so.mp3');
+    const bgmFallback = new Audio('nhac_xo_so.mp3?v=2');
     bgmFallback.loop = true;
     bgmFallback.preload = 'auto';
     bgmFallback.volume = 0.55;
@@ -1058,7 +1058,7 @@
       try {
         const ctx = getAudioCtx();
         if (!ctx) return;
-        const res = await fetch('nhac_xo_so.mp3');
+        const res = await fetch('nhac_xo_so.mp3?v=2');
         const arrBuf = await res.arrayBuffer();
         const decoded = await ctx.decodeAudioData(arrBuf);
 
