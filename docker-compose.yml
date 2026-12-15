@@ -1,0 +1,12 @@
+services:
+  xoso-web:
+    image: nginx:1.27-alpine
+    container_name: xoso-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8792:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./quay_so_may_man.html:/usr/share/nginx/html/quay_so_may_man.html:ro
+      - ./nhac_xo_so.mp3:/usr/share/nginx/html/nhac_xo_so.mp3:ro
+      - ./nhac_win.mp3:/usr/share/nginx/html/nhac_win.mp3:ro
