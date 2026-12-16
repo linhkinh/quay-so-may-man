@@ -755,6 +755,28 @@
     }
 
     .hidden { display: none !important; }
+
+    .autoplay-hint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: linear-gradient(135deg, #fff380, #ffcc00);
+      color: #1f0208;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      box-shadow: 0 0 26px rgba(255, 204, 0, 0.75);
+      cursor: pointer;
+      animation: pulseHint 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+    }
   </style>
 </head>
 <body>
@@ -893,6 +915,8 @@
       <button id="closeModalBtn" class="btn-close-modal">Tiếp tục chương trình (Space)</button>
     </div>
   </div>
+
+  <div id="autoplayHint" class="autoplay-hint hidden">🔊 Bấm bất kỳ đâu trên màn hình để bật nhạc nền XSMB</div>
 
   <script>
     const MIN_NUM = 100;
@@ -1042,18 +1066,28 @@
     winAudio.preload = 'auto';
     winAudio.volume = 0.92;
 
+    const autoplayHint = document.getElementById('autoplayHint');
     let bgmUnlocked = false;
     function syncBgmPlayback() {
       if (!state.soundOn) {
         bgmAudio.pause();
         winAudio.pause();
+        autoplayHint.classList.add('hidden');
         return;
       }
       bgmAudio.volume = !winAudio.paused ? 0.22 : (state.spinning ? 0.32 : 0.55);
       if (bgmAudio.paused) {
         bgmAudio.play()
-          .then(() => { bgmUnlocked = true; })
-          .catch(() => { bgmUnlocked = false; });
+          .then(() => {
+            bgmUnlocked = true;
+            autoplayHint.classList.add('hidden');
+          })
+          .catch(() => {
+            bgmUnlocked = false;
+            autoplayHint.classList.remove('hidden');
+          });
+      } else {
+        autoplayHint.classList.add('hidden');
       }
     }
 
@@ -1636,6 +1670,8 @@
       [d0, d1, d2].forEach((b, i) => { b.textContent = lastNumStr[i]; b.classList.add('locked'); });
     }
     render();
+    // Thử phát nhạc nền ngay khi vừa mở trang
+    syncBgmPlayback();
   </script>
 </body>
 </html>
