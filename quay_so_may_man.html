@@ -1032,134 +1032,28 @@
       });
     }
 
-    // Nhạc nền duy nhất: Nhạc Xổ số Miền Bắc (nhac_xo_so.mp3) chạy liền mạch không ngắt quãng + Nhạc Win (nhac_win.mp3)
+    // Nhạc nền duy nhất: Nhạc Xổ số Miền Bắc bản full (nhac_xo_so.mp3?v=2) phát trực tiếp qua HTMLAudio + Nhạc Win (nhac_win.mp3)
+    const bgmAudio = new Audio('nhac_xo_so.mp3?v=2');
+    bgmAudio.loop = true;
+    bgmAudio.preload = 'auto';
+    bgmAudio.volume = 0.55;
+
     const winAudio = new Audio('nhac_win.mp3');
     winAudio.preload = 'auto';
     winAudio.volume = 0.92;
 
-    // Fallback HTMLAudio nếu Web Audio chưa sẵn sàng
-    const bgmFallback = new Audio('nhac_xo_so.mp3?v=2');
-    bgmFallback.loop = true;
-    bgmFallback.preload = 'auto';
-    bgmFallback.volume = 0.55;
-
-    let bgmBuffer = null;
-    let bgmTrimStart = 0;
-    let bgmTrimEnd = 0;
-    let bgmMasterGain = null;
-    let bgmLoopTimer = null;
-    let bgmActiveSources = [];
-    let bgmLoading = false;
     let bgmUnlocked = false;
-
-    async function loadSeamlessBgm() {
-      if (bgmBuffer || bgmLoading) return;
-      bgmLoading = true;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const res = await fetch('nhac_xo_so.mp3?v=2');
-        const arrBuf = await res.arrayBuffer();
-        const decoded = await ctx.decodeAudioData(arrBuf);
-
-        // Tự động cắt bỏ khoảng lặng đầu/cuối để nối vòng mượt mà
-        const ch = decoded.getChannelData(0);
-        const sr = decoded.sampleRate;
-        const threshold = 0.008;
-        let startIdx = 0;
-        while (startIdx < ch.length && Math.abs(ch[startIdx]) < threshold) startIdx++;
-        let endIdx = ch.length - 1;
-        while (endIdx > startIdx && Math.abs(ch[endIdx]) < threshold) endIdx--;
-
-        bgmTrimStart = Math.max(0, startIdx / sr);
-        bgmTrimEnd = Math.min(decoded.duration, (endIdx + 1) / sr);
-        if (bgmTrimEnd - bgmTrimStart < 2) {
-          bgmTrimStart = 0;
-          bgmTrimEnd = decoded.duration;
-        }
-        bgmBuffer = decoded;
-        if (state.soundOn && bgmUnlocked && !bgmLoopTimer) {
-          bgmFallback.pause();
-          startSeamlessLoop();
-        }
-      } catch {
-        // Fallback giữ nguyên bgmFallback
-      } finally {
-        bgmLoading = false;
-      }
-    }
-
-    function stopSeamlessLoop() {
-      if (bgmLoopTimer) { clearTimeout(bgmLoopTimer); bgmLoopTimer = null; }
-      bgmActiveSources.forEach((s) => { try { s.stop(); } catch {} });
-      bgmActiveSources = [];
-    }
-
-    function startSeamlessLoop() {
-      const ctx = getAudioCtx();
-      if (!ctx || !bgmBuffer || bgmLoopTimer) return;
-      if (!bgmMasterGain) {
-        bgmMasterGain = ctx.createGain();
-        bgmMasterGain.gain.value = 0.55;
-        bgmMasterGain.connect(ctx.destination);
-      }
-
-      const playDur = bgmTrimEnd - bgmTrimStart;
-      const fadeSec = Math.min(1.1, playDur * 0.15);
-      const stepMs = Math.max(500, (playDur - fadeSec) * 1000);
-
-      function scheduleOne() {
-        if (!state.soundOn || !bgmBuffer) {
-          stopSeamlessLoop();
-          return;
-        }
-        const now = ctx.currentTime;
-        const src = ctx.createBufferSource();
-        src.buffer = bgmBuffer;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(1.0, now + fadeSec);
-        g.gain.setValueAtTime(1.0, now + Math.max(fadeSec, playDur - fadeSec));
-        g.gain.linearRampToValueAtTime(0.001, now + playDur);
-
-        src.connect(g);
-        g.connect(bgmMasterGain);
-        src.start(now, bgmTrimStart, playDur);
-        bgmActiveSources.push(src);
-        src.onended = () => {
-          bgmActiveSources = bgmActiveSources.filter((x) => x !== src);
-        };
-
-        bgmLoopTimer = setTimeout(scheduleOne, stepMs);
-      }
-
-      scheduleOne();
-    }
-
     function syncBgmPlayback() {
-      const targetVol = !winAudio.paused ? 0.22 : (state.spinning ? 0.32 : 0.55);
-
       if (!state.soundOn) {
-        stopSeamlessLoop();
-        bgmFallback.pause();
+        bgmAudio.pause();
         winAudio.pause();
         return;
       }
-
-      const ctx = getAudioCtx();
-      if (bgmMasterGain && ctx) {
-        bgmMasterGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.12);
-      }
-      bgmFallback.volume = targetVol;
-
-      if (bgmBuffer) {
-        bgmFallback.pause();
-        if (!bgmLoopTimer && bgmUnlocked) startSeamlessLoop();
-      } else {
-        loadSeamlessBgm();
-        if (bgmFallback.paused) {
-          bgmFallback.play().then(() => { bgmUnlocked = true; }).catch(() => {});
-        }
+      bgmAudio.volume = !winAudio.paused ? 0.22 : (state.spinning ? 0.32 : 0.55);
+      if (bgmAudio.paused) {
+        bgmAudio.play()
+          .then(() => { bgmUnlocked = true; })
+          .catch(() => { bgmUnlocked = false; });
       }
     }
 
@@ -1168,14 +1062,20 @@
     });
 
     function unlockAudioOnFirstGesture() {
-      bgmUnlocked = true;
       getAudioCtx();
-      if (state.soundOn) {
+      if (state.soundOn && (!bgmUnlocked || bgmAudio.paused)) {
         syncBgmPlayback();
       }
     }
-    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { passive: true });
-    window.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true });
+    ['click', 'touchend', 'pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, unlockAudioOnFirstGesture, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.soundOn && bgmUnlocked && bgmAudio.paused) {
+        syncBgmPlayback();
+      }
+    });
 
     const confettiCanvas = document.getElementById('confetti');
     const cctx = confettiCanvas.getContext('2d');
