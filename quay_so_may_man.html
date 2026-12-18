@@ -440,7 +440,7 @@
 
     .btn-spin-main:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
-    /* Compact Live 100-199 Grid on Stage */
+    /* Compact Live 100-169 Grid on Stage */
     .inline-grid-wrap {
       width: 100%;
       background: rgba(0, 0, 0, 0.46);
@@ -773,7 +773,7 @@
       <div class="header-actions">
         <div class="pill-stat">
           <span>Còn:</span>
-          <strong id="remainingCount">100 / 100</strong>
+          <strong id="remainingCount">70 / 70</strong>
         </div>
         <button id="openDrawerBtn" class="btn-pill active">
           <span>🏆</span> <span>Kết quả (<span id="historyCount">0</span>/<span id="totalQuotaCount">10</span>)</span>
@@ -831,7 +831,7 @@
             <span>✨</span> QUAY SỐ NGAY
           </button>
 
-          <div class="inline-grid-wrap" title="Bảng số 100–199">
+          <div class="inline-grid-wrap" title="Bảng số 100–169">
             <div id="inlineNumberGrid" class="inline-number-grid"></div>
           </div>
         </div>
@@ -865,7 +865,7 @@
       </div>
       <div class="tabs">
         <button class="tab-btn active" data-tab="history">🏆 Kết quả (<span id="drawerHistoryCount">0</span>/<span id="drawerTotalQuotaCount">10</span>)</button>
-        <button class="tab-btn" data-tab="grid">🔢 Bảng 100–199</button>
+        <button class="tab-btn" data-tab="grid">🔢 Bảng 100–169</button>
       </div>
       <div class="drawer-body">
         <div id="historyTab">
@@ -896,7 +896,7 @@
 
   <script>
     const MIN_NUM = 100;
-    const MAX_NUM = 199;
+    const MAX_NUM = 169;
     const TOTAL_NUMS = MAX_NUM - MIN_NUM + 1;
     const STORAGE_KEY = 'vilacona_led_v5';
 
@@ -1225,7 +1225,7 @@
         const p = JSON.parse(raw);
         if (Array.isArray(p.prizes) && p.prizes.length === DEFAULT_PRIZES.length) state.prizes = p.prizes;
         if (p.selectedPrizeId) state.selectedPrizeId = p.selectedPrizeId;
-        if (Array.isArray(p.history)) state.history = p.history;
+        if (Array.isArray(p.history)) state.history = p.history.filter((h) => h.num >= MIN_NUM && h.num <= MAX_NUM);
         if (typeof p.noRepeat === 'boolean') state.noRepeat = p.noRepeat;
         if (typeof p.soundOn === 'boolean') state.soundOn = p.soundOn;
         if (p.mode === 'wheel' || p.mode === 'slot') state.mode = p.mode;
