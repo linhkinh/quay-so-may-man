@@ -1036,11 +1036,11 @@
     const bgmAudio = new Audio('nhac_xo_so.mp3?v=2');
     bgmAudio.loop = true;
     bgmAudio.preload = 'auto';
-    bgmAudio.volume = 0.55;
+    bgmAudio.volume = 0.85;
 
     const winAudio = new Audio('nhac_win.mp3');
     winAudio.preload = 'auto';
-    winAudio.volume = 0.92;
+    winAudio.volume = 1.0;
 
     let bgmUnlocked = false;
     function syncBgmPlayback() {
@@ -1049,7 +1049,7 @@
         winAudio.pause();
         return;
       }
-      bgmAudio.volume = !winAudio.paused ? 0.22 : (state.spinning ? 0.32 : 0.55);
+      bgmAudio.volume = !winAudio.paused ? 0.35 : (state.spinning ? 0.55 : 0.85);
       if (bgmAudio.paused) {
         bgmAudio.play()
           .then(() => { bgmUnlocked = true; })
