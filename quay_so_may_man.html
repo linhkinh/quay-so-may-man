@@ -818,7 +818,7 @@
 
         <div class="stage-right">
           <div class="prize-callout">
-            <div class="prize-callout-title" id="currentPrizeTitle">Giải Khuyến Khích</div>
+            <div class="prize-callout-title" id="currentPrizeTitle">Giải Ba</div>
             <div class="prize-callout-sub" id="currentPrizeSub">Còn 4 giải</div>
           </div>
 
@@ -839,7 +839,7 @@
 
       <div id="slotModeArea" class="slot-area hidden">
         <div class="prize-callout" style="max-width: 520px;">
-          <div class="prize-callout-title" id="slotPrizeTitle">Giải Khuyến Khích</div>
+          <div class="prize-callout-title" id="slotPrizeTitle">Giải Ba</div>
           <div class="prize-callout-sub" id="slotPrizeSub">Còn 4 giải</div>
         </div>
         <div class="slots-wrapper">
@@ -901,7 +901,7 @@
     const STORAGE_KEY = 'vilacona_led_v5';
 
     const DEFAULT_PRIZES = [
-      { id: 'kk', name: 'Giải Khuyến Khích', quota: 4, gift: 'Quà tặng Khuyến khích' },
+      { id: 'kk', name: 'Giải Ba', quota: 4, gift: 'Quà tặng Giải Ba' },
       { id: 'nhi', name: 'Giải Nhì', quota: 3, gift: 'Quà tặng Giải Nhì' },
       { id: 'nhat', name: 'Giải Nhất', quota: 2, gift: 'Quà tặng Giải Nhất' },
       { id: 'dacbiet', name: 'Giải Đặc Biệt', quota: 1, gift: 'Giải giữ gìn sức khỏe vô giá trị – Cân điện tử' }
@@ -1223,7 +1223,18 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const p = JSON.parse(raw);
-        if (Array.isArray(p.prizes) && p.prizes.length === DEFAULT_PRIZES.length) state.prizes = p.prizes;
+        if (Array.isArray(p.prizes) && p.prizes.length === DEFAULT_PRIZES.length) {
+          state.prizes = p.prizes.map((pr) => {
+            if (pr.id === 'kk' && pr.name === 'Giải Khuyến Khích') {
+              return {
+                ...pr,
+                name: 'Giải Ba',
+                gift: pr.gift === 'Quà tặng Khuyến khích' ? 'Quà tặng Giải Ba' : pr.gift
+              };
+            }
+            return pr;
+          });
+        }
         if (p.selectedPrizeId) state.selectedPrizeId = p.selectedPrizeId;
         if (Array.isArray(p.history)) state.history = p.history.filter((h) => h.num >= MIN_NUM && h.num <= MAX_NUM);
         if (typeof p.noRepeat === 'boolean') state.noRepeat = p.noRepeat;
