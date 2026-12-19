@@ -1036,7 +1036,7 @@
     const bgmAudio = new Audio('nhac_xo_so.mp3?v=2');
     bgmAudio.loop = true;
     bgmAudio.preload = 'auto';
-    bgmAudio.volume = 0.85;
+    bgmAudio.volume = 1.0;
 
     const winAudio = new Audio('nhac_win.mp3');
     winAudio.preload = 'auto';
@@ -1049,7 +1049,7 @@
         winAudio.pause();
         return;
       }
-      bgmAudio.volume = !winAudio.paused ? 0.35 : (state.spinning ? 0.55 : 0.85);
+      bgmAudio.volume = !winAudio.paused ? 0.4 : (state.spinning ? 0.75 : 1.0);
       if (bgmAudio.paused) {
         bgmAudio.play()
           .then(() => { bgmUnlocked = true; })
